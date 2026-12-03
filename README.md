@@ -761,11 +761,11 @@ authors of any force field you simulated with as well.
 
 AI coding assistants were used in developing this repository, for writing and
 testing code and for debugging, always under the author’s direction. Every
-single line before the public release (yes, even the doc strings) was written by
-the author (yours truly), but the project has now grown in scope, hence I cannot
+single line before the public release (yes, even the doc strings) was written by me, 
+but the project has now grown in scope, hence I cannot
 continue to maintain it alone. Nothing was added autonomously, as every change
 was reviewed and accepted by me. All issues and feature requests are read and
-answered by a single person (me).
+answered by a single person, so it might take some time for me to get back to you.
 
 ---
 
