@@ -46,7 +46,7 @@ INPUT = {
 
     "metadata": {
         "made-by": "chirality-kit",
-        "version": "0.8.0",
+        "version": "1.0.0",
         "creator": "Stef @ Warwick University",
         "filename": "chirality_kit.py"
     },
@@ -359,7 +359,7 @@ class Config:
         self.bulk_priority = None
 
         # Current release version; archived inputs don't store this yet.
-        self.version = "0.8.0"
+        self.version = "1.0.0"
 
         self.force_field = "CHARMM36m"
         self.drude_polarisable = False  # whether to use Drude polarisable model

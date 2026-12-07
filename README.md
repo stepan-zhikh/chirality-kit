@@ -3,6 +3,7 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#requirements)
 [![Release](https://img.shields.io/github/v/release/stepan-zhikh/chirality-kit)](https://github.com/stepan-zhikh/chirality-kit/releases)
+[![Topology: 12/12 verified](https://img.shields.io/badge/topology-12%2F12%20verified%20%28CHARMM%2C%20psfgen%2C%20NAMD%29-brightgreen.svg)](#bonded-topology)
 
 **Builds functionalised nanotubes (CNT, BNNT, MoS₂, MoSSe), graphene walls,
 solvent and ions as matched structure and topology files for molecular
@@ -15,20 +16,88 @@ split package.
 
 ## Structure Validation
 
-The tables below give generated structures next to reference values. Every
-case is an unsolvated, unfunctionalised, open-ended nanotube built with
-`periodic: false`, two translational repeats, and no end caps, from both the
-standalone and split implementations. Diameters and chiral angles are compared
-with published values, C-C spacings with the experimental graphite spacing, and
-axial lengths with the value derived from that spacing.[^1][^4]
+Two validation passes follow: the bonded topology written to the `.psf`, then
+the geometry of the generated tubes against published values.
+
+### Bonded Topology
+
+The first pass covers the bonded terms written to the `.psf`. Twevle dry systems
+were built with version 1.0.0 and seed 1. An armchair `(6,6)` CNT of 8 unit
+cells, a zigzag `(12,0)` CNT of 5 and a chiral `(8,4)` CNT of 2, each with
+`charmm36m` and `charmm36m-ndp`, once with hydrogen on every rim carbon and once
+with three COO⁻ groups at each end. The three rims differ in their bonding no
+two zigzag rim carbons are bonded to each other, the armchair rim consists of
+bonded pairs, and the chiral rim combines both.
+
+![Every atom of the six charmm36m test systems: armchair (6,6), zigzag (12,0) and chiral (8,4) CNTs, with hydrogen on every rim carbon and with three COO⁻ groups at each end](docs/topology_test_systems.png)
+
+Each `.psf` was checked in four ways:
+
+1. **Counts.** The unit cell fixes the number of tube carbons,
+   N<sub>C</sub> = N<sub>rep</sub> · 4(n² + nm + m²) / d<sub>R</sub> with
+   d<sub>R</sub> = gcd(2n + m, 2m + n).[^4][^7] With R = n + m rim carbons and k
+   COO⁻ groups at each end, the bond graph fixes the number of each term:
+   (3N<sub>C</sub> + 2R)/2 + 4k bonds, 3N<sub>C</sub> + 6k angles,
+   6N<sub>C</sub> − 4R + 8k dihedrals and 2k impropers.
+2. **Bond graph.** Every angle and dihedral that the bonds imply appears exactly
+   once, with none missing, repeated or extra, and impropers sit on the COO⁻
+   carbons only. The tube carbons form hexagons only, (N<sub>C</sub> − 2R)/2 of
+   them.
+3. **CHARMM and psfgen.** The angles and dihedrals are removed, and CHARMM
+   c49b1[^8] (`AUTOgenerate ANGLes DIHEdrals`) and psfgen 2.0[^10] (`regenerate
+   angles dihedrals`) regenerate them from the bonds alone. Their sets must equal
+   chirality-kit's.
+4. **NAMD.** NAMD 2.14[^9] reads the `.psf` as written, must report the same
+   counts and find a parameter for every term. For `charmm36m`, its bond,
+   angle, dihedral and improper energies must equal CHARMM's.
+
+Drude particles and lone pairs are checked separately: one Drude particle on
+each carbon and oxygen and none on hydrogen, two lone pairs on each carboxylate
+oxygen placed as in the acetate residue of the Drude force field, and one
+anisotropic polarisability on each carboxylate oxygen.
+
+| CNT | Rim | Force field | Atoms | Bonds | Angles | Dihedrals | Impropers | Drude particles | Lone pairs |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Armchair `(6,6)` × 8 | H | `charmm36m` | 216 | 300 | 576 | 1104 | 0 | – | – |
+| Armchair `(6,6)` × 8 | 3 COO⁻ | `charmm36m` | 228 | 312 | 594 | 1128 | 6 | – | – |
+| Armchair `(6,6)` × 8 | H | `charmm36m-ndp` | 408 | 300 | 576 | 1104 | 0 | 192 | 0 |
+| Armchair `(6,6)` × 8 | 3 COO⁻ | `charmm36m-ndp` | 462 | 312 | 594 | 1128 | 6 | 210 | 24 |
+| Zigzag `(12,0)` × 5 | H | `charmm36m` | 264 | 372 | 720 | 1392 | 0 | – | – |
+| Zigzag `(12,0)` × 5 | 3 COO⁻ | `charmm36m` | 276 | 384 | 738 | 1416 | 6 | – | – |
+| Zigzag `(12,0)` × 5 | H | `charmm36m-ndp` | 504 | 372 | 720 | 1392 | 0 | 240 | 0 |
+| Zigzag `(12,0)` × 5 | 3 COO⁻ | `charmm36m-ndp` | 558 | 384 | 738 | 1416 | 6 | 258 | 24 |
+| Chiral `(8,4)` × 2 | H | `charmm36m` | 248 | 348 | 672 | 1296 | 0 | – | – |
+| Chiral `(8,4)` × 2 | 3 COO⁻ | `charmm36m` | 260 | 360 | 690 | 1320 | 6 | – | – |
+| Chiral `(8,4)` × 2 | H | `charmm36m-ndp` | 472 | 348 | 672 | 1296 | 0 | 224 | 0 |
+| Chiral `(8,4)` × 2 | 3 COO⁻ | `charmm36m-ndp` | 526 | 360 | 690 | 1320 | 6 | 242 | 24 |
+
+Bonds are counted between atoms other than Drude particles and lone pairs; the
+`charmm36m-ndp` files also list one bond from each Drude particle to its atom
+and one from each lone pair to its oxygen.
+
+All twelve pass every check. The counts equal the formulae, CHARMM and psfgen
+regenerate exactly the angles and dihedrals chirality-kit wrote, NAMD reports the same
+numbers and finds every parameter, and the bonded
+energies of chirality-kit's topology (in NAMD) agree with those of CHARMM's
+regenerated topology (in CHARMM) to within 0.00035 kcal/mol. Rebuilding with the same seed reproduces each `.psf`
+exactly.
+
+![Counts from chirality-kit, CHARMM and NAMD against the formulae (all on the diagonal), the 144 differences (all zero), and chirality-kit minus CHARMM bonded energies of the six charmm36m systems (within 0.00035 kcal/mol)](docs/topology_agreement.png)
+
+### Carbon Nanotubes
+
+The second pass compares generated structures with reference values in the two
+tables below. Every case is an unsolvated, unfunctionalised, open-ended nanotube
+built with `periodic: false`, two translational repeats, and no end caps, from
+both the standalone and split implementations. Diameters and chiral angles are
+compared with published values, C-C spacings with the experimental graphite
+spacing, and axial lengths with the value derived from that spacing.[^1][^4]
 
 These are the as-generated coordinates, before energy minimisation; users can
 subsequently relax them with their chosen potential, which may reduce the
 initial bond-length deviations. Only carbon-core coordinates and core-core
 bonds enter the literature geometry comparisons. Drude particles are tested
 separately as force-field bookkeeping invariants.
-
-### Carbon Nanotubes
 
 These structures use the additive CHARMM36m aromatic-carbon type `CG2R61`.[^5]
 Lengths are in angstroms.
@@ -60,6 +129,10 @@ is neutral.
 [^4]: M. S. Dresselhaus, G. Dresselhaus, and R. Saito, “Physics of carbon nanotubes,” *Carbon* **33**, 883–891 (1995), nanotube geometry, chiral-angle, and translational-period relations. [doi:10.1016/0008-6223(95)00017-8](https://doi.org/10.1016/0008-6223(95)00017-8)
 [^5]: K. Vanommeslaeghe *et al.*, “CHARMM general force field: A force field for drug-like molecules compatible with the CHARMM all-atom additive biological force fields,” *Journal of Computational Chemistry* **31**, 671–690 (2010). [doi:10.1002/jcc.21367](https://doi.org/10.1002/jcc.21367)
 [^6]: P. E. M. Lopes *et al.*, “Polarizable Empirical Force Field for Aromatic Compounds Based on the Classical Drude Oscillator,” *The Journal of Physical Chemistry B* **111**, 2873–2885 (2007). [doi:10.1021/jp0663614](https://doi.org/10.1021/jp0663614)
+[^7]: R. Saito, G. Dresselhaus, and M. S. Dresselhaus, *Physical Properties of Carbon Nanotubes* (Imperial College Press, 1998), number of atoms in the nanotube unit cell. [doi:10.1142/p080](https://doi.org/10.1142/p080)
+[^8]: B. R. Brooks *et al.*, “CHARMM: The biomolecular simulation program,” *Journal of Computational Chemistry* **30**, 1545–1614 (2009). [doi:10.1002/jcc.21287](https://doi.org/10.1002/jcc.21287)
+[^9]: J. C. Phillips *et al.*, “Scalable molecular dynamics on CPU and GPU architectures with NAMD,” *The Journal of Chemical Physics* **153**, 044130 (2020). [doi:10.1063/5.0014475](https://doi.org/10.1063/5.0014475)
+[^10]: NAMD Development Team, “Creating PSF Structure Files,” Chapter 4 of the *NAMD User's Guide, Version 2.14* (Theoretical and Computational Biophysics Group, University of Illinois at Urbana-Champaign, 2020), psfgen 2.0. [ks.uiuc.edu/Research/namd/2.14/ug/node15.html](https://www.ks.uiuc.edu/Research/namd/2.14/ug/node15.html)
 
 ---
 

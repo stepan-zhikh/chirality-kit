@@ -5,6 +5,13 @@ All notable changes to chirality-kit are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-07
+
+Builds are the same as in 0.8.0. The graphene walls (box ends since 0.7.0, tube
+ends since 0.8.0) remain experimental while they are tested in production
+simulations. Please check a walled build before relying on it, and report anything
+unexpected through [GitHub Issues](https://github.com/stepan-zhikh/chirality-kit/issues).
+
 ## [0.8.0] - 2026-11-17
 
 Tube-end-wall release: holed graphene sheets at the two ends of the tube, and a
