@@ -21,7 +21,7 @@ the geometry of the generated tubes against published values.
 
 ### Bonded Topology
 
-The first pass covers the bonded terms written to the `.psf`. Twevle dry systems
+The first pass covers the bonded terms written to the `.psf`. Twelve dry systems
 were built with version 1.0.0 and seed 1. An armchair `(6,6)` CNT of 8 unit
 cells, a zigzag `(12,0)` CNT of 5 and a chiral `(8,4)` CNT of 2, each with
 `charmm36m` and `charmm36m-ndp`, once with hydrogen on every rim carbon and once
